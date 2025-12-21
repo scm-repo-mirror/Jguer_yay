@@ -23,53 +23,57 @@ var NoConfirm = false
 
 // Configuration stores yay's config.
 type Configuration struct {
-	AURURL                 string `json:"aururl"`
-	AURRPCURL              string `json:"aurrpcurl"`
-	BuildDir               string `json:"buildDir"`
-	Editor                 string `json:"editor"`
-	EditorFlags            string `json:"editorflags"`
-	MakepkgBin             string `json:"makepkgbin"`
-	MakepkgConf            string `json:"makepkgconf"`
-	PacmanBin              string `json:"pacmanbin"`
-	PacmanConf             string `json:"pacmanconf"`
-	ReDownload             string `json:"redownload"`
-	AnswerClean            string `json:"answerclean"`
-	AnswerDiff             string `json:"answerdiff"`
-	AnswerEdit             string `json:"answeredit"`
-	AnswerUpgrade          string `json:"answerupgrade"`
-	GitBin                 string `json:"gitbin"`
-	GpgBin                 string `json:"gpgbin"`
-	GpgFlags               string `json:"gpgflags"`
-	MFlags                 string `json:"mflags"`
-	SortBy                 string `json:"sortby"`
-	SearchBy               string `json:"searchby"`
-	GitFlags               string `json:"gitflags"`
-	RemoveMake             string `json:"removemake"`
-	SudoBin                string `json:"sudobin"`
-	SudoFlags              string `json:"sudoflags"`
-	Version                string `json:"version"`
-	RequestSplitN          int    `json:"requestsplitn"`
-	CompletionInterval     int    `json:"completionrefreshtime"`
-	MaxConcurrentDownloads int    `json:"maxconcurrentdownloads"`
-	BottomUp               bool   `json:"bottomup"`
-	SudoLoop               bool   `json:"sudoloop"`
-	TimeUpdate             bool   `json:"timeupdate"`
-	Devel                  bool   `json:"devel"`
-	CleanAfter             bool   `json:"cleanAfter"`
-	KeepSrc                bool   `json:"keepSrc"`
-	Provides               bool   `json:"provides"`
-	PGPFetch               bool   `json:"pgpfetch"`
-	CleanMenu              bool   `json:"cleanmenu"`
-	DiffMenu               bool   `json:"diffmenu"`
-	EditMenu               bool   `json:"editmenu"`
-	CombinedUpgrade        bool   `json:"combinedupgrade"`
-	UseAsk                 bool   `json:"useask"`
-	BatchInstall           bool   `json:"batchinstall"`
-	SingleLineResults      bool   `json:"singlelineresults"`
-	SeparateSources        bool   `json:"separatesources"`
-	Debug                  bool   `json:"debug"`
-	UseRPC                 bool   `json:"rpc"`
-	DoubleConfirm          bool   `json:"doubleconfirm"` // confirm install before and after build
+	AURURL      string `json:"aururl"`
+	AURRPCURL   string `json:"aurrpcurl"`
+	BuildDir    string `json:"buildDir"`
+	Editor      string `json:"editor"`
+	EditorFlags string `json:"editorflags"`
+	MakepkgBin  string `json:"makepkgbin"`
+	MakepkgConf string `json:"makepkgconf"`
+	PacmanBin   string `json:"pacmanbin"`
+	PacmanConf  string `json:"pacmanconf"`
+	// Chroot option (enable chroot builds)
+	Chroot                 bool     `json:"chroot"`
+	ChrootDir              string   `json:"chrootdir"`
+	RootChrootPkgs         []string `json:"root_chroot_pkgs"`
+	ReDownload             string   `json:"redownload"`
+	AnswerClean            string   `json:"answerclean"`
+	AnswerDiff             string   `json:"answerdiff"`
+	AnswerEdit             string   `json:"answeredit"`
+	AnswerUpgrade          string   `json:"answerupgrade"`
+	GitBin                 string   `json:"gitbin"`
+	GpgBin                 string   `json:"gpgbin"`
+	GpgFlags               string   `json:"gpgflags"`
+	MFlags                 string   `json:"mflags"`
+	SortBy                 string   `json:"sortby"`
+	SearchBy               string   `json:"searchby"`
+	GitFlags               string   `json:"gitflags"`
+	RemoveMake             string   `json:"removemake"`
+	SudoBin                string   `json:"sudobin"`
+	SudoFlags              string   `json:"sudoflags"`
+	Version                string   `json:"version"`
+	RequestSplitN          int      `json:"requestsplitn"`
+	CompletionInterval     int      `json:"completionrefreshtime"`
+	MaxConcurrentDownloads int      `json:"maxconcurrentdownloads"`
+	BottomUp               bool     `json:"bottomup"`
+	SudoLoop               bool     `json:"sudoloop"`
+	TimeUpdate             bool     `json:"timeupdate"`
+	Devel                  bool     `json:"devel"`
+	CleanAfter             bool     `json:"cleanAfter"`
+	KeepSrc                bool     `json:"keepSrc"`
+	Provides               bool     `json:"provides"`
+	PGPFetch               bool     `json:"pgpfetch"`
+	CleanMenu              bool     `json:"cleanmenu"`
+	DiffMenu               bool     `json:"diffmenu"`
+	EditMenu               bool     `json:"editmenu"`
+	CombinedUpgrade        bool     `json:"combinedupgrade"`
+	UseAsk                 bool     `json:"useask"`
+	BatchInstall           bool     `json:"batchinstall"`
+	SingleLineResults      bool     `json:"singlelineresults"`
+	SeparateSources        bool     `json:"separatesources"`
+	Debug                  bool     `json:"debug"`
+	UseRPC                 bool     `json:"rpc"`
+	DoubleConfirm          bool     `json:"doubleconfirm"` // confirm install before and after build
 
 	CompletionPath string `json:"-"`
 	VCSFilePath    string `json:"-"`
@@ -120,6 +124,7 @@ func (c *Configuration) expandEnv() {
 	c.MakepkgConf = expandEnvOrHome(c.MakepkgConf)
 	c.PacmanBin = expandEnvOrHome(c.PacmanBin)
 	c.PacmanConf = expandEnvOrHome(c.PacmanConf)
+	c.ChrootDir = expandEnvOrHome(c.ChrootDir)
 	c.GpgFlags = os.ExpandEnv(c.GpgFlags)
 	c.MFlags = os.ExpandEnv(c.MFlags)
 	c.GitFlags = os.ExpandEnv(c.GitFlags)
@@ -203,6 +208,9 @@ func DefaultConfig(version string) *Configuration {
 		PacmanBin:              "pacman",
 		PGPFetch:               true,
 		PacmanConf:             "/etc/pacman.conf",
+		Chroot:                 false,
+		ChrootDir:              "/var/lib/aurbuild",
+		RootChrootPkgs:         []string{"base-devel"},
 		GpgFlags:               "",
 		MFlags:                 "",
 		GitFlags:               "",
