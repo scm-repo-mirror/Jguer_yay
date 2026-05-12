@@ -39,7 +39,7 @@ func TestGrapher_GraphFromTargetsBranches(t *testing.T) {
 		},
 	}
 
-	grapher := NewGrapher(dbExecutor, &mockaur.MockAUR{}, false, false, false, false, false, logger)
+	grapher := NewGrapher(dbExecutor, &mockaur.MockAUR{}, false, false, false, false, false, false, logger)
 	graph, err := grapher.GraphFromTargets(context.Background(), nil, []string{"core/repo-pkg"})
 	require.NoError(t, err)
 	require.True(t, graph.Exists("repo-pkg"))
@@ -63,7 +63,7 @@ func TestGrapher_GraphFromTargetsFallbackToGroup(t *testing.T) {
 		},
 	}
 
-	grapher := NewGrapher(dbExecutor, &mockaur.MockAUR{}, false, false, false, false, false, logger)
+	grapher := NewGrapher(dbExecutor, &mockaur.MockAUR{}, false, false, false, false, false, false, logger)
 	graph, err := grapher.GraphFromTargets(context.Background(), nil, []string{"grouped"})
 	require.NoError(t, err)
 	require.True(t, graph.Exists("grouped"))
@@ -84,7 +84,7 @@ func TestGrapher_GraphFromTargetsFallbackToAur(t *testing.T) {
 		GetFn: func(ctx context.Context, query *aur.Query) ([]aur.Pkg, error) {
 			return []aur.Pkg{{Name: "aur-target", Version: "1"}}, nil
 		},
-	}, false, false, false, false, false, logger)
+	}, false, false, false, false, false, false, logger)
 
 	graph, err := grapher.GraphFromTargets(context.Background(), nil, []string{"aur-target"})
 	require.NoError(t, err)
@@ -112,7 +112,7 @@ func TestGrapher_GraphFromAURNeededSkipsUpToDate(t *testing.T) {
 				Version: "1",
 			}}, nil
 		},
-	}, false, false, false, false, true, logger)
+	}, false, false, false, false, true, false, logger)
 
 	graph, err := grapher.GraphFromAUR(context.Background(), nil, []string{"needless"})
 	require.NoError(t, err)
@@ -127,7 +127,7 @@ func TestGrapher_GraphFromAURNotFoundReturnsErr(t *testing.T) {
 		GetFn: func(ctx context.Context, query *aur.Query) ([]aur.Pkg, error) {
 			return nil, nil
 		},
-	}, false, false, false, false, false, logger)
+	}, false, false, false, false, false, false, logger)
 
 	graph, err := grapher.GraphFromAUR(context.Background(), nil, []string{"ghost"})
 	var targetNotFound *query.ErrTargetNotFound
@@ -147,7 +147,7 @@ func TestGrapher_GraphFromSrcInfosSinglePkg(t *testing.T) {
 		},
 	}
 
-	grapher := NewGrapher(dbExecutor, &mockaur.MockAUR{}, false, false, false, false, false, logger)
+	grapher := NewGrapher(dbExecutor, &mockaur.MockAUR{}, false, false, false, false, false, false, logger)
 	graph, err := grapher.GraphFromSrcInfos(context.Background(), nil, map[string]*gosrc.Srcinfo{
 		"foo": {
 			PackageBase: gosrc.PackageBase{
@@ -189,7 +189,7 @@ func TestGrapher_FindDepsFromAURSatisfiesMissingAndErrorPaths(t *testing.T) {
 				},
 			}, nil
 		},
-	}, false, false, false, false, false, logger)
+	}, false, false, false, false, false, false, logger)
 
 	graph := NewGraph()
 	graph.AddNode("root")
